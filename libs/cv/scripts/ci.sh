@@ -31,7 +31,7 @@ echo "ok fs2 cpu: $(grep -c '^PASS' .work/fs2-cpu.log) rows"
 # fs-screen (R13, R20a): oracle fs_suite.py on the fs-h2 p2 fixtures (prep3); CPU arm here, tests/run_gpu.sh fs3 runs the GPU arm.
 { "${fs[@]}" prep3 && HIP_VISIBLE_DEVICES=-1 ROCR_VISIBLE_DEVICES=-1 "${fs[@]}" rows --no-arm tests/cases/fs-screen.txt; } > .work/fs3-cpu.log 2>&1 \
   || { grep -v '^PASS' .work/fs3-cpu.log | tail -8; echo "FAIL fs3 cpu: tests/cases_gpu/fs_suite.py"; exit 1; }
-echo "ok fs3 cpu: $(grep -c '^PASS' .work/fs3-cpu.log) rows"
+echo "ok fs3 cpu: $(grep -c '^PASS' .work/fs3-cpu.log) rows, $(grep -c '^LOCAL' .work/fs3-cpu.log || true) local-only (screen-ocr absent)"
 .venv/bin/python -I tools/fastpath_check.py > .work/fastpath.log || { echo "FAIL fastpath: tools/fastpath_check.py"; tail -5 .work/fastpath.log; exit 1; }
 tests/run3d.sh || { echo "FAIL 3d: tests/run3d.sh"; exit 1; }
 .venv/bin/python -I tools/malformed_check.py > .work/malformed.log || { echo "FAIL malformed: tools/malformed_check.py"; grep BAD .work/malformed.log | head -5; exit 1; }

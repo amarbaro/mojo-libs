@@ -13,7 +13,7 @@ Exit 0 all pass, 1 a failure, 3 a missing precondition (prints a BLOCK line).
 Full-stack P2 (R13, R20a, R3c): `prep3` decodes the fs-h2 p2 fixtures (stuck pairs, dialog, planted EVM clip) into tests/fixtures/fs3_*.mcv
 and builds the controls (blank screen, occluded button); `rows` also takes tests/cases/fs-screen.txt and tests/cases_gpu/fs-evm.txt.
 Rows whose op is screenParse, screenStuck, evmChain or evmGain are judged here (CUSTOM below) against the labelled truth in p2.json."""
-import glob, json, math, os, subprocess, sys, unicodedata
+import glob, json, math, os, shutil, subprocess, sys, unicodedata
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -294,10 +294,12 @@ def elems_score(spec, ours, truth):
 
 
 def c_screenParse(cid, opn, ins, paths, kv, cmps, o, no_arm):
+    truth = SCREEN_TRUTH[ins[0]]()
+    if os.environ.get("CI") and kv.get("ocr", "1") != "0" and any(e["text"] for e in truth) and not shutil.which("screen-ocr"):
+        return None, "needs screen-ocr (iTools RapidOCR), absent on this runner", False  # LOCAL: neither pass nor fail
     t = ours(opn, o, paths, [f"{k}={v}" for k, v in kv.items()])
     if t.returncode:
         return False, "ours failed: " + (t.stdout + t.stderr).strip()[-300:], False
-    truth = SCREEN_TRUTH[ins[0]]()
     es = read_elems(o)
     ok, msg = True, ""
     for c in cmps:
@@ -445,7 +447,7 @@ def r7():
 def rows_run(files, no_arm):
     work = os.path.join(ROOT, ".work", "fs2rows")
     os.makedirs(work, exist_ok=True)
-    npass = nfail = 0
+    npass = nfail = nlocal = 0
     for f, (cid, opn, ins, kv, cmps) in oc.rows(files):
         paths = [oc.fpath(n) for n in ins]
         for p in paths:
@@ -462,6 +464,10 @@ def rows_run(files, no_arm):
                 ok, msg, arm = CUSTOM[opn](cid, opn, ins, paths, kv, cmps, o, no_arm)
             except Exception as e:  # a harness bug must not read as a pass
                 ok, msg, arm = False, f"harness error: {e!r}", False
+            if ok is None:
+                print("LOCAL", cid, "-", msg, flush=True)
+                nlocal += 1
+                continue
             print(("PASS" if ok else "FAIL"), cid, "-", ("arm=GPU " if arm else "arm=CPU ") + msg.strip(), flush=True)
             npass += ok
             nfail += not ok
@@ -503,7 +509,7 @@ def rows_run(files, no_arm):
         print(("PASS" if ok else "FAIL"), cid, "-", ("arm=GPU " if arm else "arm=CPU ") + msg.strip(), flush=True)
         npass += ok
         nfail += not ok
-    print(f"rows: {npass + nfail}  pass: {npass}  fail: {nfail}")
+    print(f"rows: {npass + nfail + nlocal}  pass: {npass}  fail: {nfail}" + (f"  local: {nlocal}" if nlocal else ""))
     sys.exit(1 if nfail or not npass else 0)
 
 
