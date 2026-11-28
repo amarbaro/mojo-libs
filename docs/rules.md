@@ -48,3 +48,7 @@
 - lib-ship reported published tins as `bump shelf` and searched prefix.dev under the shelf name: `shelf info` lists versions
   newest first, and shelf and conda names differ (mojo-tls-amarbaro, mojo-tls) -> a tool reading another tool's listing
   takes the max by version sort, never the first or last line, and each channel is queried by that channel's own name.
+- cv's fs3 rows passed in a fresh local worktree and failed on the runner twice: the oracle called the system python3 and
+  an Arch font path, both present on this box -> an oracle runs in the venv's interpreter (`sys.executable`) and reads
+  inputs from the repo (vendored font, with its licence), and a local runner check hides what the runner lacks (bwrap
+  tmpfs over the GPU nodes and system fonts), not only the GPU.
