@@ -24,4 +24,12 @@ while [ $grew = 1 ]; do
     done
   done < deps.tsv
 done
-{ printf '%s\n' $sel | sort -u | grep . || true; } | jq -R . | jq -sc .
+# A runner can only run a library that has scripts/ci.sh and no CI-LOCAL file (its first line says why: a local checkout,
+# a GPU). Each one left out is named on stderr, so the plan never passes one silently.
+run=()
+for l in $(printf '%s\n' $sel | sort -u); do
+  if [ ! -f "libs/$l/scripts/ci.sh" ]; then echo "skip $l: no scripts/ci.sh" >&2
+  elif [ -f "libs/$l/CI-LOCAL" ]; then echo "skip $l: $(head -1 "libs/$l/CI-LOCAL")" >&2
+  else run+=("$l"); fi
+done
+{ printf '%s\n' "${run[@]}" | grep . || true; } | jq -R . | jq -sc .

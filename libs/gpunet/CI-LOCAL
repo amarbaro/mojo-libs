@@ -1,0 +1,1 @@
+local only: scripts/ci.sh compares against a mojo-faces checkout at deea3f5 and runs tests/smoke.mojo on a gfx1100 GPU
