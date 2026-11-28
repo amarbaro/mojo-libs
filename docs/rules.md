@@ -41,3 +41,10 @@
   `refs/pull/1/head`, a merged PR's head commit with the old trailer, and no push can delete a pull ref; the repos were
   deleted -> a history check runs on a `git clone --mirror` (every ref, `refs/pull/*` included), and a commit that
   could carry a trailer never goes through a pull request before the history check passes.
+- cv, gpunet and mcvd kept main red for a week: a library that builds GPU code compiled with no accelerator target on the
+  GPU-less runner ("target 'unknown'"), one gate needed a local checkout, one library had no scripts/ci.sh -> a build that
+  links GPU code names `--target-accelerator` when `--print-effective-target` shows none, and a library a runner cannot
+  run carries a CI-LOCAL file (ci-plan.sh skips it and says so); a GPU-hidden bwrap run of scripts/ci.sh is the local check.
+- lib-ship reported published tins as `bump shelf` and searched prefix.dev under the shelf name: `shelf info` lists versions
+  newest first, and shelf and conda names differ (mojo-tls-amarbaro, mojo-tls) -> a tool reading another tool's listing
+  takes the max by version sort, never the first or last line, and each channel is queried by that channel's own name.
