@@ -8,3 +8,4 @@ imkit	fonts-dejavu-core fonts-noto-cjk libfreetype6 imagemagick libwebp7 libavif
 uregex		uv sync || { echo "FAIL setup: uv sync"; exit 1; }
 xmojo		pixi update
 tls	openssl	
+cv	imagemagick libturbojpeg0	
