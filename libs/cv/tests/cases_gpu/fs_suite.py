@@ -163,7 +163,7 @@ def h2():
 # ---- P2: screen parser, stuck check, EVM twin -------------------------------------------------------------------------
 P2 = os.path.join(H2, "p2")
 ROLE = {"panel": 0, "dialog": 1, "button": 2, "text": 3}
-FONT = "/usr/share/fonts/noto/NotoSans-Regular.ttf"
+FONT = os.path.join(ROOT, "tests", "fixtures", "fonts", "NotoSans-Regular.ttf")  # the font the fixtures were drawn with (2.015)
 
 
 def p2json():
@@ -206,13 +206,13 @@ def box_iou(a, b):
 
 def pil_text(text, size, clip_right, origin_x):
     """Ink box of `text` drawn at the font's origin and the count of characters whose advance ends inside `clip_right`,
-    from PIL's metrics (system python3: the oracle for the clipped body line of modal_A)."""
+    from PIL's metrics (the oracle for the clipped body line of modal_A), in this interpreter's venv."""
     code = ("import json;from PIL import ImageFont;f=ImageFont.truetype(%r,%d);t=%r;n=0\n"
             "for k in range(len(t)+1):\n    n=k if f.getlength(t[:k])+%d<=%d else n\n"
             "print(json.dumps([list(f.getbbox(t)),n]))" % (FONT, size, text, origin_x, clip_right))
-    r = subprocess.run(["python3", "-I", "-c", code], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True)
     if r.returncode:
-        block("PIL (system python3) or " + FONT + " missing: " + r.stderr[-120:])
+        block("PIL (uv sync installs it) or " + FONT + " missing: " + r.stderr[-120:])
     return json.loads(r.stdout)
 
 
