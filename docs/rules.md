@@ -52,3 +52,6 @@
   an Arch font path, both present on this box -> an oracle runs in the venv's interpreter (`sys.executable`) and reads
   inputs from the repo (vendored font, with its licence), and a local runner check hides what the runner lacks (bwrap
   tmpfs over the GPU nodes and system fonts), not only the GPU.
+- The third try failed on the runner again: cv's screenParse shells out to screen-ocr, an iTools wrapper on this box's
+  PATH, and swallows its error -> a local runner check also drops ~/iTools from PATH, and a row that needs a tool the
+  repo does not ship reports LOCAL under CI (counted, never a pass) instead of failing on an empty answer.
