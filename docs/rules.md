@@ -65,3 +65,6 @@ scripts/ci-local.sh receipt for each library a push to main changes.
 - Rules lived as prose: each held only while someone reread it, and three of today's CI misses broke rules already
   written down -> every rule names the check that enforces it or says `[judgment]`, and rules-check.sh runs the lints
   and refuses an untagged rule before every push. [check: scripts/rules-check.sh, scripts/pre-push.sh]
+- The heaptide, corewait and wavewait --gui windows were about to ship without the amarbaro logo because imkit had no
+  line or circle primitive -> a library serves the tools that use it: a tool that needs what a library lacks gets it
+  added here (own check, own release note), never a cut feature or a workaround in the tool. [judgment]
