@@ -295,7 +295,7 @@ def elems_score(spec, ours, truth):
 
 def c_screenParse(cid, opn, ins, paths, kv, cmps, o, no_arm):
     truth = SCREEN_TRUTH[ins[0]]()
-    if os.environ.get("CI") and kv.get("ocr", "1") != "0" and any(e["text"] for e in truth) and not shutil.which("screen-ocr"):
+    if os.environ.get("CI") and kv.get("ocr", "1") != "0" and any(e["text"] for e in truth or []) and not shutil.which("screen-ocr"):
         return None, "needs screen-ocr (iTools RapidOCR), absent on this runner", False  # LOCAL: neither pass nor fail
     t = ours(opn, o, paths, [f"{k}={v}" for k, v in kv.items()])
     if t.returncode:
