@@ -7,7 +7,11 @@ cd "$(dirname "$0")/.."
 PY=${MCV_PY:-.venv/bin/python}
 mkdir -p .bin .work tests/fixtures
 if [ ! -x .bin/mojo-cv ] || [ -n "$(find src -newer .bin/mojo-cv -name '*.mojo' | head -1)" ]; then
-  .venv/bin/mojo build -O3 -I src src/main.mojo -o .bin/mojo-cv 2>.work/build.log || { tail -30 .work/build.log; echo "FAIL build: see .work/build.log"; exit 1; }
+  # main.mojo links the GPU twins: with no GPU (CI runners) Mojo has no accelerator target and stops at
+  # "target 'unknown'", so name one; the CPU rows never launch it. A machine with a GPU keeps its own.
+  accel=(); t=$(.venv/bin/mojo build --print-effective-target src/main.mojo 2>/dev/null || true)
+  [[ $t == *--target-accelerator* ]] || accel=(--target-accelerator "${MCV_ACCEL:-amdgpu:gfx1100}")
+  .venv/bin/mojo build -O3 "${accel[@]}" -I src src/main.mojo -o .bin/mojo-cv 2>.work/build.log || { tail -30 .work/build.log; echo "FAIL build: see .work/build.log"; exit 1; }
 fi
 [ tests/fixtures/.made -nt tools/oracle_cv2.py ] || { "$PY" -I tools/oracle_cv2.py --fixtures tests/fixtures && touch tests/fixtures/.made; } || { echo "FAIL fixtures"; exit 1; }
 flags=(); cases=()
