@@ -54,7 +54,7 @@ def raw_prefix(kind: UInt8, id: UInt64, hl: Int, bl: Int, magic: String = "MCVD"
 
 def put(path: String, v: List[Float32], append: Bool = False) raises:
     with open(path, "a" if append else "w") as f:
-        f.write_bytes(Span[UInt8](unsafe_ptr=v.unsafe_ptr().bitcast[UInt8](), length=len(v) * 4))
+        f.write_bytes(Span[UInt8](unsafe_ptr=v.unsafe_ptr().unsafe_bitcast[UInt8](), length=len(v) * 4))
 
 
 def main() raises:
@@ -104,7 +104,7 @@ def main() raises:
             var raw = List[Int32](capacity=b * 64)
             for q in range(b * 64):
                 raw.append(Int32(ids[i * 64 + q]))
-            mcv_put(body, b, 64, DT_I32, Span[UInt8](unsafe_ptr=raw.unsafe_ptr().bitcast[UInt8](), length=len(raw) * 4))
+            mcv_put(body, b, 64, DT_I32, Span[UInt8](unsafe_ptr=raw.unsafe_ptr().unsafe_bitcast[UInt8](), length=len(raw) * 4))
             var rep = call(fd, UInt64(100 + i), req("siglip_text", String(a[3])), body)
             if status_of(rep) != "ok":
                 raise Error("FAIL text: status " + status_of(rep))
@@ -132,7 +132,8 @@ def main() raises:
                 cat.extend(read_tensor(rep.body, off))
             var tag = String(idx)
             while tag.byte_length() < 2:
-                tag = "0" + tag
+                var nt = "0" + tag
+                tag = nt^
             put(String(a[6]) + "/" + tag + ".raw.f32", cat)
             idx += 1
         print("ok run:", idx, "images")

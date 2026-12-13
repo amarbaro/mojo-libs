@@ -34,7 +34,7 @@ struct Registry(Movable):
 
     def add(mut self, ctx: DeviceContext, spec: String) raises:
         """spec = NAME=KIND:ARM:PATH, KIND run or text, ARM 16 (fp16 weights) or 32."""
-        var eq = spec.find("=")
+        var eq = _find_byte(spec, UInt8(61))
         var parts = String(spec[byte = eq + 1 :]).split(":", maxsplit=2)
         if eq < 0 or len(parts) != 3:
             raise Error("FAIL usage: model spec " + spec + " is not NAME=KIND:ARM:PATH")
@@ -60,7 +60,7 @@ def put_tensor(mut e: Encoder, mut body: List[UInt8], name: String, shape: List[
     e.array(len(shape))
     for s in shape:
         e.int(s)
-    mcv_put(body, len(d) // shape[len(shape) - 1], shape[len(shape) - 1], DT_F32, Span[UInt8](unsafe_ptr=d.unsafe_ptr().bitcast[UInt8](), length=len(d) * 4))
+    mcv_put(body, len(d) // shape[len(shape) - 1], shape[len(shape) - 1], DT_F32, Span[UInt8](unsafe_ptr=d.unsafe_ptr().unsafe_bitcast[UInt8](), length=len(d) * 4))
 
 
 def dispatch(mut reg: Registry, f: Frame, mut rbody: List[UInt8]) raises -> List[UInt8]:
@@ -156,8 +156,16 @@ def _send(fd: Int32, id: UInt64, hdr: List[UInt8], body: List[UInt8]) -> Bool:
     return send_all(fd, Span(pack(KIND_REP, id, hdr, body)))
 
 
+def _find_byte(s: String, b: UInt8) -> Int:
+    var bs = s.as_bytes()
+    for i in range(len(bs)):
+        if bs[i] == b:
+            return i
+    return -1
+
+
 def _status_of(msg: String) -> String:
-    var c = msg.find(":")
+    var c = _find_byte(msg, UInt8(58))
     var s = String(msg[byte=:c]) if c > 0 else String("")
     if s == STATUS_BAD_FRAME or s == STATUS_UNKNOWN_OP or s == STATUS_UNKNOWN_MODEL or s == STATUS_BUSY or s == STATUS_OOM:
         return s
