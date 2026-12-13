@@ -171,7 +171,7 @@ __extension Dict(XmlDecode):
     def xml_decode(src: XmlIn) raises -> Self:
         comptime assert reflect[Self.K].name() == reflect[String].name(), "xmojo: map keys must be String"
         comptime VT = downcast[Self.V, Base]
-        var result = Dict[String, VT]()
+        var result: Dict[String, VT] = Dict[String, VT]()
         if src.cur.kind == K_ATTRS:
             var n = src.cur.node
             var a0 = Int(src.doc[].nodes[n].attr0)
@@ -183,6 +183,7 @@ __extension Dict(XmlDecode):
             for key in src.doc[].child_local_names(n):
                 var kids = src.doc[].children_named(n, key)
                 result[key] = decode[VT](src.at(Cursor(K_ELEMENT, kids[len(kids) - 1], 0, 0, "")))
+        comptime assert conforms_to(Self, Movable), "xmojo: Dict decode needs a Movable dict"
         return rebind_var[Self](result^)
 
 
