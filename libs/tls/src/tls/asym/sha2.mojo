@@ -8,8 +8,6 @@ def sha2(alg: Int, data: Span[UInt8, _]) -> List[UInt8]:
 
 
 def hmac(alg: Int, key: Span[UInt8, _], data: Span[UInt8, _]) -> List[UInt8]:
-    var k = List[UInt8](key)
-    var d = List[UInt8](data)
     if alg == 256:
-        return _hmac[Sha256](k, d)
-    return _hmac[Sha384](k, d) if alg == 384 else _hmac[Sha512](k, d)
+        return _hmac[Sha256](key, data)
+    return _hmac[Sha384](key, data) if alg == 384 else _hmac[Sha512](key, data)

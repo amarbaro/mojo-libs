@@ -189,6 +189,7 @@ struct RecordReader(Movable):
         elif self.pos > 65536:
             # The Span borrows the old buffer until the copy exists. A pointer laundered through Int() did not:
             # Mojo freed the old buffer before the memcpy read it (use-after-free, docs/heap-grow.md).
-            self.buf = dup(Span(self.buf)[self.pos:])
+            var nb = dup(Span(self.buf)[self.pos:])
+            self.buf = nb^
             self.pos = 0
         return True

@@ -219,7 +219,7 @@ struct ChaCha20Poly1305(Aead, Copyable, Movable):
             raise Error("tls: chacha20-poly1305 bad nonce or length")
         return _words[4](nonce)
 
-    def seal(self, nonce: Span[UInt8, ImmutAnyOrigin], aad: Span[UInt8, ImmutAnyOrigin], mut buf: List[UInt8]) raises:
+    def seal(self, nonce: Span[UInt8, _], aad: Span[UInt8, _], mut buf: List[UInt8]) raises:
         var n = len(buf)
         var nw = self._nonce(nonce, n)
         var p = buf.unsafe_ptr()
@@ -228,7 +228,7 @@ struct ChaCha20Poly1305(Aead, Copyable, Movable):
         for i in range(16):
             buf.append(UInt8((t[i // 4] >> UInt32(8 * (i % 4))) & 0xFF))
 
-    def open(self, nonce: Span[UInt8, ImmutAnyOrigin], aad: Span[UInt8, ImmutAnyOrigin], mut buf: List[UInt8]) raises:
+    def open(self, nonce: Span[UInt8, _], aad: Span[UInt8, _], mut buf: List[UInt8]) raises:
         var n = len(buf) - 16
         var nw = self._nonce(nonce, n)
         var p = buf.unsafe_ptr()

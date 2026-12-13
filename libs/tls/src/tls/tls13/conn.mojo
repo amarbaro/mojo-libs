@@ -216,7 +216,8 @@ struct Conn(Movable):
         if len(self.hs) < 4 + n:
             return False
         m = List[UInt8](Span(self.hs)[0 : 4 + n])
-        self.hs = List[UInt8](Span(self.hs)[4 + n :])
+        var nhs = List[UInt8](Span(self.hs)[4 + n:])
+        self.hs = nhs^
         return True
 
     def at_boundary(self) raises:

@@ -7,7 +7,7 @@ def wipe(mut b: List[UInt8]):
         b[i] = 0
 
 
-def hmac[H: Hash](key: Span[UInt8, ImmutAnyOrigin], data: Span[UInt8, ImmutAnyOrigin]) -> List[UInt8]:
+def hmac[H: Hash](key: Span[UInt8, _], data: Span[UInt8, _]) -> List[UInt8]:
     var k = List[UInt8](length=H.BLOCK, fill=0)
     if len(key) > H.BLOCK:
         var kh = H()
@@ -34,12 +34,12 @@ def hmac[H: Hash](key: Span[UInt8, ImmutAnyOrigin], data: Span[UInt8, ImmutAnyOr
     return outer.digest()
 
 
-def hkdf_extract[H: Hash](salt: Span[UInt8, ImmutAnyOrigin], ikm: Span[UInt8, ImmutAnyOrigin]) -> List[UInt8]:
+def hkdf_extract[H: Hash](salt: Span[UInt8, _], ikm: Span[UInt8, _]) -> List[UInt8]:
     """An empty salt is HashLen zero bytes: HMAC zero-pads its key, so the same call covers both."""
     return hmac[H](salt, ikm)
 
 
-def hkdf_expand[H: Hash](prk: Span[UInt8, ImmutAnyOrigin], info: Span[UInt8, ImmutAnyOrigin], n: Int) raises -> List[UInt8]:
+def hkdf_expand[H: Hash](prk: Span[UInt8, _], info: Span[UInt8, _], n: Int) raises -> List[UInt8]:
     if n < 0 or n > 255 * H.OUT:
         raise Error("tls: hkdf output too long")
     var out = List[UInt8](capacity=n + H.OUT)
@@ -57,7 +57,7 @@ def hkdf_expand[H: Hash](prk: Span[UInt8, ImmutAnyOrigin], info: Span[UInt8, Imm
 
 
 def hkdf_expand_label[H: Hash](
-    secret: Span[UInt8, ImmutAnyOrigin], label: StringSlice[_], context: Span[UInt8, ImmutAnyOrigin], n: Int
+    secret: Span[UInt8, _], label: StringSlice[_], context: Span[UInt8, _], n: Int
 ) raises -> List[UInt8]:
     if label.byte_length() > 249 or len(context) > 255 or n > 0xFFFF:
         raise Error("tls: hkdf label too long")
@@ -69,7 +69,7 @@ def hkdf_expand_label[H: Hash](
     return hkdf_expand[H](secret, info, n)
 
 
-def prf12[H: Hash](secret: Span[UInt8, ImmutAnyOrigin], label: StringSlice[_], seed: Span[UInt8, ImmutAnyOrigin], n: Int) -> List[UInt8]:
+def prf12[H: Hash](secret: Span[UInt8, _], label: StringSlice[_], seed: Span[UInt8, _], n: Int) -> List[UInt8]:
     """P_hash(secret, label | seed): A(i) = HMAC(secret, A(i-1)), output HMAC(secret, A(i) | label | seed)."""
     var ls = List[UInt8](label.as_bytes())
     ls.extend(seed)

@@ -423,7 +423,8 @@ def main() raises:
             var i = Int(seed % UInt64(len(m)))
             m[i] = UInt8((seed >> 20) & 255) if it % 3 != 0 else m[i] ^ UInt8(1 << Int((seed >> 8) % 8))
         if it % 5 == 0:
-            m = List[UInt8](Span(m)[0 : Int((seed >> 9) % UInt64(len(m)))])
+            var nm = List[UInt8](Span(m)[0 : Int((seed >> 9) % UInt64(len(m)))])
+            m = nm^
         if it % 2 == 0:
             _ = srv_alert(cfg, m, why0)
         else:

@@ -87,7 +87,8 @@ def main() raises:
                 seed ^= seed << 17
                 m[Int(seed % UInt64(len(m)))] = UInt8((seed >> 24) & 255)
             if it % 4 == 0:
-                m = List[UInt8](Span(m)[0 : 1 + Int((seed >> 12) % UInt64(len(m) - 1))])
+                var nm = List[UInt8](Span(m)[0 : 1 + Int((seed >> 12) % UInt64(len(m) - 1))])
+                m = nm^
             var f = Sv(cfg)
             try:
                 f.feed(m)

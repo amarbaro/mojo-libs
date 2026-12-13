@@ -261,15 +261,18 @@ def ecdsa_sign[N: Int](d: Fe[N], h1: Span[UInt8, _], c: Curve[N]) raises -> List
         m.append(UInt8(tag))
         m.extend(Span(x))
         m.extend(Span(hb))
-        kk = hmac(hbits, kk, m)
-        v = hmac(hbits, kk, v)
+        var nk = hmac(hbits, kk, m)
+        kk = nk^
+        var nv = hmac(hbits, kk, v)
+        v = nv^
         wipe(m)
     var dm = to_mont(d, c.o)
     var em = to_mont(e, c.o)
     while True:
         var t = List[UInt8]()
         while len(t) < 8 * N:
-            v = hmac(hbits, kk, v)
+            var nv2 = hmac(hbits, kk, v)
+            v = nv2^
             t.extend(Span(v))
         var k = from_be[N](t[: 8 * N])
         wipe(t)
@@ -293,8 +296,10 @@ def ecdsa_sign[N: Int](d: Fe[N], h1: Span[UInt8, _], c: Curve[N]) raises -> List
                 return out^
         var m = v.copy()
         m.append(0)
-        kk = hmac(hbits, kk, m)
-        v = hmac(hbits, kk, v)
+        var nk = hmac(hbits, kk, m)
+        kk = nk^
+        var nv = hmac(hbits, kk, v)
+        v = nv^
 
 
 def _der_pos_int(s: Span[UInt8, _], mut i: Int, end: Int, mut out: Fe[8]) -> Bool:

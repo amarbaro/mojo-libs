@@ -168,7 +168,7 @@ struct AesGcm(Aead, Copyable, Movable):
         j0[15] = 1
         return j0
 
-    def seal(self, nonce: Span[UInt8, ImmutAnyOrigin], aad: Span[UInt8, ImmutAnyOrigin], mut buf: List[UInt8]) raises:
+    def seal(self, nonce: Span[UInt8, _], aad: Span[UInt8, _], mut buf: List[UInt8]) raises:
         var n = len(buf)
         var j0 = self._j0(nonce, n)
         var p = buf.unsafe_ptr()
@@ -179,7 +179,7 @@ struct AesGcm(Aead, Copyable, Movable):
         for i in range(16):
             buf.append(t[i])
 
-    def open(self, nonce: Span[UInt8, ImmutAnyOrigin], aad: Span[UInt8, ImmutAnyOrigin], mut buf: List[UInt8]) raises:
+    def open(self, nonce: Span[UInt8, _], aad: Span[UInt8, _], mut buf: List[UInt8]) raises:
         var n = len(buf) - 16
         var j0 = self._j0(nonce, n)
         var p = buf.unsafe_ptr()

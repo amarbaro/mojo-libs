@@ -21,7 +21,7 @@ def unhex(s: StringSlice) raises -> List[UInt8]:
     return out^
 
 
-def hash_of(alg: StringSlice, m: Span[UInt8, ImmutAnyOrigin]) raises -> List[UInt8]:
+def hash_of(alg: StringSlice, m: Span[UInt8, _]) raises -> List[UInt8]:
     if alg == "256":
         return sha256(m)
     elif alg == "384":
@@ -31,7 +31,7 @@ def hash_of(alg: StringSlice, m: Span[UInt8, ImmutAnyOrigin]) raises -> List[UIn
     raise Error("alg " + String(alg))
 
 
-def mac_of(alg: StringSlice, k: Span[UInt8, ImmutAnyOrigin], m: Span[UInt8, ImmutAnyOrigin]) raises -> List[UInt8]:
+def mac_of(alg: StringSlice, k: Span[UInt8, _], m: Span[UInt8, _]) raises -> List[UInt8]:
     if alg == "256":
         return hmac[Sha256](k, m)
     elif alg == "384":
