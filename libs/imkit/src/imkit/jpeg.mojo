@@ -207,7 +207,11 @@ def idct_g(co: PS, q: Pointer[Int32, MutAnyOrigin], ws: Pointer[Int32, MutAnyOri
         var o6 = (w6 + 128).clamp(0, 255).cast[DType.uint8]()
         var o7 = (w7 + 128).clamp(0, 255).cast[DType.uint8]()
         var x = o0.join(o1).join(o2.join(o3)).join(o4.join(o5).join(o6.join(o7)))
-        (px + i * pw).unsafe_store(0, x.shuffle[_tmask()]())
+        comptime tm = _tmask()
+        var sh = SIMD[DType.uint8, 8 * GW](0)
+        comptime for lane in range(8 * GW):
+            sh[lane] = x[tm[lane]]
+        (px + i * pw).unsafe_store(0, sh)
 
 
 def clamp8(v: Int) -> Int:
@@ -271,7 +275,12 @@ def pack[mode: Int](a: P8, b: P8, c: P8, o: P8, w: Int):
             r = (l + ((cr * 91881 + 32768) >> 16)).clamp(0, 255).cast[DType.uint8]()
             g = (l + ((cb * -22554 + cr * -46802 + 32768) >> 16)).clamp(0, 255).cast[DType.uint8]()
             bl = (l + ((cb * 116130 + 32768) >> 16)).clamp(0, 255).cast[DType.uint8]()
-        (o + 3 * x).unsafe_store(0, r.join(g).join(bl.join(bl)).shuffle[_imask()]())
+        comptime im = _imask()
+        var packed = r.join(g).join(bl.join(bl))
+        var sh2 = SIMD[DType.uint8, 4 * CW](0)
+        comptime for lane in range(4 * CW):
+            sh2[lane] = packed[im[lane]]
+        (o + 3 * x).unsafe_store(0, sh2)
         x += CW
     for t in range(x, w):
         var l = Int(a.unsafe_load(t))
@@ -630,7 +639,8 @@ struct Jpeg(Movable):
                 self.comps[c].pred += df
                 self.co[o] = Int16(self.comps[c].pred * (1 << self.al))
             elif self.get(1) == 1:
-                self.co[o] = self.co[o] | Int16(1 << self.al)
+                var cur = self.co[o]
+                self.co[o] = cur | Int16(1 << self.al)
         elif self.ah == 0:
             if self.eobrun > 0:
                 self.eobrun -= 1
@@ -643,7 +653,8 @@ struct Jpeg(Movable):
                     k += r
                     if k > self.se:
                         raise Error("jpeg: coefficient index past the band")
-                    self.co[o + self.zz[k] * GW] = Int16(self.ext(sz) * (1 << self.al))
+                    var v = Int16(self.ext(sz) * (1 << self.al))
+                    self.co[o + self.zz[k] * GW] = v
                 elif r == 15:
                     k += 15
                 else:
