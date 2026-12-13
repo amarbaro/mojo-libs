@@ -1,6 +1,6 @@
 """xxHash 0.8.4 in pure Mojo: XXH32, XXH64, XXH3-64, XXH3-128 (seeded, one-shot and streaming)."""
 from std.builtin.globals import global_constant
-from std.sys import is_little_endian
+from std.sys import Endian
 
 
 comptime P32_1: UInt32 = 0x9E3779B1
@@ -25,13 +25,13 @@ comptime _BLOCK_STRIPES = (_SECRET_LEN - 64) // 8  # 16
 # ---------------------------------------------------------------- little helpers
 @always_inline
 def _r32(p: Pointer[UInt8, _], i: Int) -> UInt32:
-    comptime assert is_little_endian(), "mojo-xxhash reads little-endian words: big-endian hosts are not supported"
+    comptime assert Endian.native() == .little, "mojo-xxhash reads little-endian words: big-endian hosts are not supported"
     return (p.unsafe_offset(i)).unsafe_bitcast[UInt32]().unsafe_load[alignment=1]()
 
 
 @always_inline
 def _r64(p: Pointer[UInt8, _], i: Int) -> UInt64:
-    comptime assert is_little_endian(), "mojo-xxhash reads little-endian words: big-endian hosts are not supported"
+    comptime assert Endian.native() == .little, "mojo-xxhash reads little-endian words: big-endian hosts are not supported"
     return (p.unsafe_offset(i)).unsafe_bitcast[UInt64]().unsafe_load[alignment=1]()
 
 
