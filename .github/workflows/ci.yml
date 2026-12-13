@@ -32,6 +32,7 @@ jobs:
     uses: ./.github/workflows/lib-ci.yml
     with:
       lib: ${{ matrix.lib }}
+      mojo: ${{ matrix.lib == 'mcvd' && 'nightly' || 'stable' }}
 
   ci:   # the one status to require: green when every library job passed or none had to run
     needs: lib
