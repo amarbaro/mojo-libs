@@ -28,7 +28,7 @@ struct Arr(Copyable, Movable):
         return len(self.d)
 
 
-def gemm(a: UnsafePointer[Float32, _], b: UnsafePointer[Float32, _], c: UnsafePointer[mut=True, Float32, _], m: Int, k: Int, n: Int):
+def gemm(a: Pointer[Float32, _], b: Pointer[Float32, _], c: Pointer[mut=True, Float32, _], m: Int, k: Int, n: Int):
     """C[m, n] = A[m, k] @ B[k, n], row-major; threads over rows of C, SIMD over its columns."""
     var nv = n // W * W
 
@@ -45,7 +45,7 @@ def gemm(a: UnsafePointer[Float32, _], b: UnsafePointer[Float32, _], c: UnsafePo
                 var bk = b + kk * n
                 var j = 0
                 while j < nv:
-                    ci.store(j, ci.load[width=W](j) + av * bk.load[width=W](j))
+                    ci.unsafe_store(j, ci.unsafe_load[width=W](j) + av * bk.unsafe_load[width=W](j))
                     j += W
                 while j < n:
                     ci[j] += av * bk[j]

@@ -8,14 +8,16 @@ cd "$(dirname "$0")/.."; G=$PWD; mkdir -p .work
 P=${MOJO_PROJECTS:-$HOME/Projects/mojo}; F=$P/mojo-faces; SHA=deea3f5
 FILES="onnx.mojo nn.mojo gpu/net.mojo gpu/kernels.mojo gpu/gemm16.mojo gpu/gemm32.mojo"
 block() { echo "BLOCK ci gpunet: $1"; exit 3; }
-git -C "$F" cat-file -e "$SHA^{commit}" 2>/dev/null || block "mojo-faces at $F has no commit $SHA"
+HAVE_GIT=0; git -C "$F" cat-file -e "$SHA^{commit}" 2>/dev/null && HAVE_GIT=1 || true
+[ "$HAVE_GIT" = 1 ] || [ -f "$G/vendor/faces/LICENSE" ] || block "mojo-faces at $F has no commit $SHA and vendor/faces snapshot is missing"
+faces_cat() { if [ "$HAVE_GIT" = 1 ]; then case $1 in LICENSE) git -C "$F" show "$SHA:LICENSE";; *) git -C "$F" show "$SHA:src/faces/$1";; esac; else cat "$G/vendor/faces/$1"; fi; }
 IMP='^[[:space:]]*(from|import) '
 
 # (1) the record
 for w in "$SHA" LICENSE "Copied from mojo-baro kernels/matmul.mojo @ 32408f3" "Copied from mojo-baro kernels/matmul_wmma_lds.mojo @ 32408f3" $FILES; do
   case $w in *.mojo) grep -qF "${w##*/}" IMPORT.md || { echo "FAIL record: IMPORT.md does not name $w"; exit 1; };; *) grep -qF "$w" IMPORT.md || { echo "FAIL record: IMPORT.md lacks '$w'"; exit 1; };; esac
 done
-[ "$(git -C "$F" show "$SHA:LICENSE" | sha256sum | cut -d' ' -f1)" = "$(sha256sum < LICENSE | cut -d' ' -f1)" ] || { echo "FAIL notice: LICENSE differs from faces $SHA"; exit 1; }
+[ "$(faces_cat LICENSE | sha256sum | cut -d' ' -f1)" = "$(sha256sum < LICENSE | cut -d' ' -f1)" ] || { echo "FAIL notice: LICENSE differs from faces $SHA"; exit 1; }
 grep -q '^# Copied from mojo-baro kernels/matmul.mojo @ 32408f3' src/gpunet/gpu/gemm32.mojo || { echo "FAIL notice: gemm32.mojo header lost"; exit 1; }
 grep -q '^# Copied from mojo-baro kernels/matmul_wmma_lds.mojo @ 32408f3' src/gpunet/gpu/gemm16.mojo || { echo "FAIL notice: gemm16.mojo header lost"; exit 1; }
 
@@ -23,7 +25,7 @@ grep -q '^# Copied from mojo-baro kernels/matmul_wmma_lds.mojo @ 32408f3' src/gp
 same() {  # same ROOT: every file under ROOT/src/gpunet equals the source (non-import lines byte-equal, import lines mapped)
   local r=$1 f
   for f in $FILES; do
-    local want; want=$(git -C "$F" show "$SHA:src/faces/$f") || return 2
+    local want; want=$(faces_cat "$f") || return 2
     if [ "$f" = gpu/net.mojo ]; then  # the one recorded divergence (IMPORT.md, Divergences): the non-import difference must equal patches/net-embed-gather.diff
       { diff <(grep -Ev "$IMP" <<< "$want") <(grep -Ev "$IMP" "$r/src/gpunet/$f") || true; } | cmp -s - "$G/patches/net-embed-gather.diff" || { echo "differs (beyond the recorded patch): $f"; return 1; }
     else

@@ -3,6 +3,7 @@
 # regtile, or fp16 WMMA with fp32 accumulate) + a bias/Relu epilogue; every other float op runs on the
 # device, shape arithmetic on the host. A dead activation goes back to a pool keyed by its size, so a
 # warm run allocates nothing. Batch N >= 1 for every op but the SCRFD heads' reshapes.
+from std.builtin.rebind import rebind_var
 from std.collections import Dict
 from std.math import ceildiv
 from max.gpu.host import DeviceContext, DeviceBuffer
@@ -80,7 +81,7 @@ struct Val(Copyable, Movable):
 
 
 struct GpuNet(Movable):
-    var ctx: DeviceContext
+    var ctx: DeviceContext[]
     var fp16: Bool
     var nodes: List[Node]
     var kind: List[Int]
@@ -111,7 +112,7 @@ struct GpuNet(Movable):
 
     def __init__(out self, ctx: DeviceContext, model: Model, fp16: Bool, targets: List[String] = List[String]()) raises:
         """With `targets`, only the nodes those values depend on are built and run, and they are the outputs."""
-        self.ctx = ctx
+        self.ctx = rebind_var[DeviceContext[]](ctx.copy())
         self.fp16 = fp16
         self.nodes = model.nodes.copy()
         self.kind = List[Int]()

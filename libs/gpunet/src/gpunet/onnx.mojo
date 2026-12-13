@@ -247,14 +247,14 @@ def _tensor(mut r: Reader) raises -> Tensor:
     if raw_p >= 0:
         var p = r.b.unsafe_ptr() + raw_p
         if t.dtype == FLOAT:
-            var q = p.bitcast[Float32]()
+            var q = p.unsafe_bitcast[Float32]()
             t.f = List[Float32](capacity=raw_n // 4)
             for k in range(raw_n // 4):
-                t.f.append(q.load[alignment=1](k))
+                t.f.append(q.unsafe_load[alignment=1](k))
         elif t.dtype == INT64:
-            var q = p.bitcast[Int64]()
+            var q = p.unsafe_bitcast[Int64]()
             for k in range(raw_n // 8):
-                t.i.append(Int(q.load[alignment=1](k)))
+                t.i.append(Int(q.unsafe_load[alignment=1](k)))
         else:
             raise Error("onnx: raw_data of dtype " + String(t.dtype) + " in " + t.name)
     return t^

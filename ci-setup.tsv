@@ -9,3 +9,4 @@ uregex		uv sync || { echo "FAIL setup: uv sync"; exit 1; }
 xmojo		pixi update
 tls	openssl	
 cv	imagemagick libturbojpeg0	
+gpunet		# faces provenance: vendor/faces snapshot in-tree (no sibling repo needed on CI)
